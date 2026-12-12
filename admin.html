@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Área do LM STUDIO</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="icon" href="icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout: coluna única estreita, uma etapa por tela, barra de progresso fina no topo. */
+:root{
+  --onyx:#1c1c1b; --walnut:#6a5d52; --greige:#b7ac9b; --stucco:#e2e2de; --paper:#efefec;
+  --font:'Poppins',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--stucco);color:var(--onyx);font-family:var(--font);font-weight:400;font-size:16px;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+.brand{font-weight:300;letter-spacing:.32em;font-size:15px;text-transform:uppercase;color:var(--onyx);margin:0 0 6px}
+.brand b{font-weight:600}
+.bar{height:3px;background:var(--greige);opacity:.5;margin:14px 0 36px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--walnut);opacity:1}
+.eyebrow{font-size:13px;color:var(--walnut);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;font-weight:500}
+h1{font-weight:300;font-size:32px;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:400;font-size:26px;line-height:1.25;margin:0 0 10px;text-wrap:balance}
+p.lead{color:#46433f;margin:0 0 28px;max-width:60ch}
+.q{margin:0 0 30px}
+.q>label.t,.q>.t{display:block;font-weight:500;margin-bottom:6px}
+.hint{font-size:14px;color:#5a5650;margin:0 0 10px}
+input[type=text],input[type=email],textarea{width:100%;font:inherit;color:var(--onyx);background:var(--paper);border:1px solid var(--greige);border-radius:4px;padding:11px 12px}
+textarea{min-height:96px;resize:vertical}
+input[type=text]:focus,input[type=email]:focus,textarea:focus{outline:2px solid var(--walnut);outline-offset:1px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:inline-block;padding:9px 16px;border:1px solid var(--greige);border-radius:999px;background:var(--paper);font-size:15px}
+.opt input:checked+span{background:var(--walnut);color:var(--stucco);border-color:var(--walnut)}
+.opt input:focus-visible+span{outline:2px solid var(--onyx);outline-offset:2px}
+.other{margin-top:10px}
+.sw{display:flex;flex-wrap:wrap;gap:14px}
+.sw .opt span{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px;border-radius:6px;min-width:104px;text-align:center;font-size:14px}
+.sw .opt i{display:block;width:56px;height:56px;border-radius:50%;border:1px solid rgba(28,28,27,.25)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .opt span{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border-radius:6px;text-align:center;padding:12px;font-size:14px;color:#5a5650;background:repeating-linear-gradient(135deg,var(--paper),var(--paper) 10px,#e7e7e3 10px,#e7e7e3 20px)}
+.pair .opt input:checked+span{color:var(--stucco);background:var(--walnut)}
+.pair .none{grid-column:1/-1}
+.pair .none span{aspect-ratio:auto;padding:9px 16px;border-radius:999px;background:var(--paper)}
+.pair .none input:checked+span{background:var(--walnut)}
+.pairs-title{font-size:14px;color:var(--walnut);margin:0 0 8px}
+.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:38px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:4px;padding:12px 24px;border:1px solid var(--walnut)}
+button.primary{background:var(--walnut);color:var(--stucco)}
+button.ghost{background:transparent;color:var(--walnut)}
+a.btnlink{display:inline-block;font:inherit;text-decoration:none;border-radius:4px;padding:12px 24px;border:1px solid var(--walnut);background:transparent;color:var(--walnut)}
+a.btnlink:focus-visible{outline:2px solid var(--onyx);outline-offset:2px}
+button:focus-visible{outline:2px solid var(--onyx);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.big{display:grid;gap:12px}
+.big .opt span{display:block;width:100%;border-radius:6px;padding:16px 18px}
+.big .opt small{display:block;font-size:13px;opacity:.8;margin-top:2px}
+.review{background:var(--paper);border:1px solid var(--greige);border-radius:6px;padding:6px 20px;margin:0 0 22px}
+.review h3{font-size:14px;font-weight:500;color:var(--walnut);letter-spacing:.06em;text-transform:uppercase;margin:18px 0 6px}
+.review dt{font-weight:500;font-size:14px;margin-top:10px}
+.review dd{margin:2px 0 0;color:#46433f;white-space:pre-wrap;font-size:15px}
+.msg{font-size:14px;margin:14px 0 0;color:#46433f}
+.err{color:#8a2d1c}
+.small{font-size:13px;color:#5a5650;margin-top:30px}
+a.lnk{color:var(--walnut)}
+@media (max-width:480px){h1{font-size:27px}.pair{gap:8px}.sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sw .opt span{min-width:0;width:100%;height:100%;padding:10px 6px;font-size:13px}}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+/* área administrativa */
+input[type=password],input[type=search]{width:100%;font:inherit;color:var(--onyx);background:var(--paper);border:1px solid var(--greige);border-radius:4px;padding:11px 12px}
+input[type=password]:focus,input[type=search]:focus{outline:2px solid var(--walnut);outline-offset:1px}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--greige)}
+.list li{border-bottom:1px solid var(--greige)}
+.list button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:0;padding:14px 4px;color:var(--onyx)}
+.list button:hover{background:var(--paper)}
+.list b{display:block;font-weight:500}
+.list small{display:block;font-size:13px;color:#5a5650}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.tools input{flex:1 1 200px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand"><b>LM</b> STUDIO</p>
+  <div class="bar"><i style="width:100%"></i></div>
+  <main id="app"></main>
+</div>
+
+<script src="perguntas.js"></script>
+<script>
+(function(){
+"use strict";
+
+var app=document.getElementById('app');
+var C=window.BRIEFING||{};
+var URL_PLANILHA=C.endereco_planilha||'';
+var KEY='lm-admin-senha'; // guardada só nesta aba (sessionStorage), some ao fechar
+var senha='';
+try{senha=sessionStorage.getItem(KEY)||'';}catch(e){}
+var lista=[];
+
+function h(tag,attrs){
+  var el=document.createElement(tag);
+  if(attrs){Object.keys(attrs).forEach(function(k){
+    if(k==='class')el.className=attrs[k];
+    else if(k==='text')el.textContent=attrs[k];
+    else if(k.slice(0,2)==='on')el.addEventListener(k.slice(2),attrs[k]);
+    else if(attrs[k]!==false&&attrs[k]!=null)el.setAttribute(k,attrs[k]);
+  });}
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;el.appendChild(typeof c==='string'?document.createTextNode(c):c);}
+  return el;
+}
+function setMsg(el,t,err){el.textContent=t;el.className='msg'+(err?' err':'');}
+function dataBR(iso){var d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+
+var ERROS={
+  senha:'Senha incorreta.',
+  bloqueado:'Muitas tentativas erradas. Por segurança, o acesso fica bloqueado por 15 minutos.',
+  sem_senha:'A senha ainda não foi criada no Apps Script (Propriedades do script, nome SENHA_ADMIN).',
+  nao_encontrado:'Esta resposta não foi encontrada. Ela pode ter sido apagada da planilha.',
+  acao:'O código da planilha está desatualizado. Cole a versão nova no Apps Script e atualize a implantação.',
+  rede:'Não foi possível falar com a planilha. Confira a internet e tente de novo.'
+};
+
+function chamar(corpo){
+  if(!URL_PLANILHA)return Promise.resolve({ok:false,erro:'rede'});
+  corpo.senha=senha;
+  return fetch(URL_PLANILHA,{method:'POST',body:JSON.stringify(corpo)})
+    .then(function(r){return r.json();})
+    .catch(function(){return {ok:false,erro:'rede'};});
+}
+function falhou(msg,j){
+  if(j.erro==='senha'||j.erro==='bloqueado'||j.erro==='sem_senha'){sair(ERROS[j.erro]);return;}
+  setMsg(msg,ERROS[j.erro]||ERROS.rede,true);
+}
+function sair(aviso){senha='';try{sessionStorage.removeItem(KEY);}catch(e){}telaEntrada(aviso);}
+
+/* ---------- entrada ---------- */
+function telaEntrada(aviso){
+  app.textContent='';
+  app.appendChild(h('p',{class:'eyebrow',text:'Área do escritório'}));
+  app.appendChild(h('h1',{text:'Respostas dos clientes'}));
+  var q=h('div',{class:'q'},h('label',{class:'t','for':'senha',text:'Senha'}));
+  var inp=h('input',{type:'password',id:'senha',autocomplete:'current-password'});
+  q.appendChild(inp);app.appendChild(q);
+  var msg=h('p',{class:'msg',role:'status'});
+  var btn=h('button',{class:'primary',type:'button',text:'Entrar'});
+  function entrar(){
+    if(!inp.value)return;
+    senha=inp.value;btn.disabled=true;btn.textContent='Entrando...';setMsg(msg,'');
+    chamar({acao:'listar'}).then(function(j){
+      btn.disabled=false;btn.textContent='Entrar';
+      if(!j.ok){senha='';setMsg(msg,ERROS[j.erro]||ERROS.rede,true);return;}
+      try{sessionStorage.setItem(KEY,senha);}catch(e){}
+      lista=j.itens||[];telaLista();
+    });
+  }
+  btn.addEventListener('click',entrar);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')entrar();});
+  app.appendChild(h('div',{class:'nav'},h('span'),btn));
+  app.appendChild(msg);
+  if(aviso)setMsg(msg,aviso,true);
+  inp.focus();
+}
+
+/* ---------- lista ---------- */
+function telaLista(){
+  app.textContent='';window.scrollTo(0,0);
+  app.appendChild(h('p',{class:'eyebrow',text:'Área do escritório'}));
+  app.appendChild(h('h1',{text:'Respostas dos clientes'}));
+  var msg=h('p',{class:'msg',role:'status'});
+  var busca=h('input',{type:'search',placeholder:'Buscar por nome','aria-label':'Buscar por nome'});
+  var atualizar=h('button',{class:'ghost',type:'button',text:'Atualizar'});
+  var sairBtn=h('button',{class:'ghost',type:'button',text:'Sair',onclick:function(){sair();}});
+  app.appendChild(h('div',{class:'tools'},busca,atualizar,sairBtn));
+  var cont=h('p',{class:'hint'});
+  var ul=h('ul',{class:'list'});
+  app.appendChild(cont);app.appendChild(ul);app.appendChild(msg);
+  function desenhar(){
+    ul.textContent='';
+    var t=busca.value.trim().toLowerCase();
+    var vis=lista.filter(function(it){return !t||it.nome.toLowerCase().indexOf(t)>=0;});
+    cont.textContent=lista.length?(vis.length+' de '+lista.length+' respostas'):'Ainda não há respostas.';
+    vis.forEach(function(it){
+      ul.appendChild(h('li',{},h('button',{type:'button',onclick:function(){abrir(it.codigo,msg);}},
+        h('b',{text:it.nome}),h('small',{text:it.caminho+' · '+dataBR(it.recebido)}))));
+    });
+  }
+  busca.addEventListener('input',desenhar);
+  atualizar.addEventListener('click',function(){
+    atualizar.disabled=true;setMsg(msg,'Atualizando...');
+    chamar({acao:'listar'}).then(function(j){
+      atualizar.disabled=false;
+      if(!j.ok){falhou(msg,j);return;}
+      lista=j.itens||[];setMsg(msg,'');desenhar();
+    });
+  });
+  desenhar();
+}
+
+function abrir(codigo,msg){
+  setMsg(msg,'Abrindo...');
+  chamar({acao:'ver',codigo:codigo}).then(function(j){
+    if(!j.ok){falhou(msg,j);return;}
+    telaResposta(j.item);
+  });
+}
+
+/* ---------- uma resposta ---------- */
+function telaResposta(it){
+  app.textContent='';window.scrollTo(0,0);
+  app.appendChild(h('p',{class:'eyebrow',text:'Resposta recebida em '+dataBR(it.recebido)}));
+  app.appendChild(h('h1',{text:it.nome}));
+  var msg=h('p',{class:'msg',role:'status'});
+  var voltar=h('button',{class:'ghost',type:'button',text:'Voltar à lista',onclick:telaLista});
+  var pdf=h('button',{class:'primary',type:'button',text:'Baixar PDF',onclick:function(){
+    var doc=montarPdf(it);
+    if(!doc){setMsg(msg,'Não foi possível gerar o PDF. Recarregue a página e tente de novo.',true);return;}
+    doc.save(nomeArquivo(it,'pdf'));
+  }});
+  var txt=h('button',{class:'ghost',type:'button',text:'Baixar texto',onclick:function(){
+    var a=h('a',{href:URL.createObjectURL(new Blob([it.resumo],{type:'text/plain;charset=utf-8'})),download:nomeArquivo(it,'txt')});
+    document.body.appendChild(a);a.click();a.remove();
+  }});
+  var copiar=h('button',{class:'ghost',type:'button',text:'Copiar texto',onclick:function(){
+    navigator.clipboard.writeText(it.resumo).then(function(){setMsg(msg,'Texto copiado.');},function(){setMsg(msg,'Não foi possível copiar.',true);});
+  }});
+  app.appendChild(h('div',{class:'row'},pdf,txt,copiar,voltar));
+  app.appendChild(msg);
+
+  var rv=h('div',{class:'review'});
+  rv.appendChild(h('h3',{text:'Identificação'}));
+  var d0=h('dl');
+  [['Nome',it.nome],['E-mail',it.email||'-'],['Tipo de projeto',it.caminho]].forEach(function(p){d0.appendChild(h('dt',{text:p[0]}));d0.appendChild(h('dd',{text:p[1]}));});
+  rv.appendChild(d0);
+  var sec='',dl=null;
+  (it.linhas||[]).forEach(function(r){
+    if(r.sec!==sec){sec=r.sec;rv.appendChild(h('h3',{text:sec}));dl=h('dl');rv.appendChild(dl);}
+    dl.appendChild(h('dt',{text:r.q}));dl.appendChild(h('dd',{text:r.a}));
+  });
+  if(!(it.linhas||[]).length)rv.appendChild(h('p',{class:'hint',text:'Sem respostas detalhadas. Veja o texto completo no botão "Baixar texto".'}));
+  app.appendChild(rv);
+}
+
+function nomeArquivo(it,ext){
+  var n=(it.nome||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  var d=new Date(it.recebido);var ds=isNaN(d)?'':'-'+d.toISOString().slice(0,10);
+  return 'Briefing-LM-STUDIO-'+(n||'cliente')+ds+'.'+ext;
+}
+
+/* ---------- PDF (mesmo layout do PDF do cliente) ---------- */
+function montarPdf(it){
+  if(!window.jspdf||!window.jspdf.jsPDF)return null;
+  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  var W=210,M=18,TW=W-2*M,y=0;
+  function ensure(hh){if(y+hh>280){doc.addPage();y=22;}}
+  doc.setFillColor(106,93,82);doc.rect(0,0,W,40,'F');
+  doc.setTextColor(226,226,222);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('LM STUDIO',M,20);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Briefing do cliente',M,29);
+  y=52;
+  doc.setTextColor(28,28,27);doc.setFontSize(11);
+  var d=new Date(it.recebido);
+  var head=[['Nome',it.nome],['E-mail',it.email||'-'],['Tipo de projeto',it.caminho],['Data',isNaN(d)?String(it.recebido):d.toLocaleDateString('pt-BR')]];
+  head.forEach(function(r){
+    doc.setFont('helvetica','bold');doc.text(r[0]+':',M,y);
+    doc.setFont('helvetica','normal');doc.text(String(r[1]),M+38,y);y+=6.5;
+  });
+  y+=4;
+  var sec='';
+  (it.linhas||[]).forEach(function(r){
+    if(r.sec!==sec){
+      sec=r.sec;ensure(18);y+=4;
+      doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(106,93,82);doc.text(String(sec),M,y);
+      doc.setDrawColor(183,172,155);doc.setLineWidth(0.3);doc.line(M,y+2,W-M,y+2);y+=9;
+    }
+    doc.setFont('helvetica','bold');doc.setFontSize(9.5);
+    var ql=doc.splitTextToSize(String(r.q),TW);
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);
+    var al=doc.splitTextToSize(String(r.a),TW-4);
+    ensure(ql.length*4.6+Math.min(al.length,3)*5+4);
+    doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(106,93,82);
+    ql.forEach(function(l){doc.text(l,M,y);y+=4.6;});
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(28,28,27);
+    al.forEach(function(l){ensure(6);doc.text(l,M+4,y);y+=5;});
+    y+=3.5;
+  });
+  var n=doc.getNumberOfPages();
+  for(var p=1;p<=n;p++){
+    doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,115,108);
+    doc.text('LM STUDIO  |  Briefing de '+it.nome+'  |  página '+p+' de '+n,M,290);
+  }
+  return doc;
+}
+
+/* ---------- início ---------- */
+if(senha){
+  app.appendChild(h('p',{class:'msg',text:'Carregando...'}));
+  chamar({acao:'listar'}).then(function(j){
+    if(!j.ok){sair(j.erro==='rede'?ERROS.rede:ERROS[j.erro]);return;}
+    lista=j.itens||[];telaLista();
+  });
+} else telaEntrada();
+})();
+</script>
+</body>
+</html>
