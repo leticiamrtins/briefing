@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Briefing LM STUDIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout: coluna única estreita, uma etapa por tela, barra de progresso fina no topo. */
+:root{
+  --onyx:#1c1c1b; --walnut:#6a5d52; --greige:#b7ac9b; --stucco:#e2e2de; --paper:#efefec;
+  --font:'Poppins',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--stucco);color:var(--onyx);font-family:var(--font);font-weight:400;font-size:16px;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+.brand{font-weight:300;letter-spacing:.32em;font-size:15px;text-transform:uppercase;color:var(--onyx);margin:0 0 6px}
+.brand b{font-weight:600}
+.bar{height:3px;background:var(--greige);opacity:.5;margin:14px 0 36px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--walnut);opacity:1}
+.eyebrow{font-size:13px;color:var(--walnut);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;font-weight:500}
+h1{font-weight:300;font-size:32px;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:400;font-size:26px;line-height:1.25;margin:0 0 10px;text-wrap:balance}
+p.lead{color:#46433f;margin:0 0 28px;max-width:60ch}
+.q{margin:0 0 30px}
+.q>label.t,.q>.t{display:block;font-weight:500;margin-bottom:6px}
+.hint{font-size:14px;color:#5a5650;margin:0 0 10px}
+input[type=text],input[type=email],textarea{width:100%;font:inherit;color:var(--onyx);background:var(--paper);border:1px solid var(--greige);border-radius:4px;padding:11px 12px}
+textarea{min-height:96px;resize:vertical}
+input[type=text]:focus,input[type=email]:focus,textarea:focus{outline:2px solid var(--walnut);outline-offset:1px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:inline-block;padding:9px 16px;border:1px solid var(--greige);border-radius:999px;background:var(--paper);font-size:15px}
+.opt input:checked+span{background:var(--walnut);color:var(--stucco);border-color:var(--walnut)}
+.opt input:focus-visible+span{outline:2px solid var(--onyx);outline-offset:2px}
+.other{margin-top:10px}
+.sw{display:flex;flex-wrap:wrap;gap:14px}
+.sw .opt span{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px;border-radius:6px;min-width:104px;text-align:center;font-size:14px}
+.sw .opt i{display:block;width:56px;height:56px;border-radius:50%;border:1px solid rgba(28,28,27,.25)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .opt span{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border-radius:6px;text-align:center;padding:12px;font-size:14px;color:#5a5650;background:repeating-linear-gradient(135deg,var(--paper),var(--paper) 10px,#e7e7e3 10px,#e7e7e3 20px)}
+.pair .opt input:checked+span{color:var(--stucco);background:var(--walnut)}
+.pair .none{grid-column:1/-1}
+.pair .none span{aspect-ratio:auto;padding:9px 16px;border-radius:999px;background:var(--paper)}
+.pair .none input:checked+span{background:var(--walnut)}
+.pairs-title{font-size:14px;color:var(--walnut);margin:0 0 8px}
+.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:38px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:4px;padding:12px 24px;border:1px solid var(--walnut)}
+button.primary{background:var(--walnut);color:var(--stucco)}
+button.ghost{background:transparent;color:var(--walnut)}
+a.btnlink{display:inline-block;font:inherit;text-decoration:none;border-radius:4px;padding:12px 24px;border:1px solid var(--walnut);background:transparent;color:var(--walnut)}
+a.btnlink:focus-visible{outline:2px solid var(--onyx);outline-offset:2px}
+button:focus-visible{outline:2px solid var(--onyx);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.big{display:grid;gap:12px}
+.big .opt span{display:block;width:100%;border-radius:6px;padding:16px 18px}
+.big .opt small{display:block;font-size:13px;opacity:.8;margin-top:2px}
+.review{background:var(--paper);border:1px solid var(--greige);border-radius:6px;padding:6px 20px;margin:0 0 22px}
+.review h3{font-size:14px;font-weight:500;color:var(--walnut);letter-spacing:.06em;text-transform:uppercase;margin:18px 0 6px}
+.review dt{font-weight:500;font-size:14px;margin-top:10px}
+.review dd{margin:2px 0 0;color:#46433f;white-space:pre-wrap;font-size:15px}
+.msg{font-size:14px;margin:14px 0 0;color:#46433f}
+.err{color:#8a2d1c}
+.small{font-size:13px;color:#5a5650;margin-top:30px}
+a.lnk{color:var(--walnut)}
+@media (max-width:480px){h1{font-size:27px}.pair{gap:8px}}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand"><b>LM</b> STUDIO</p>
+  <div class="bar"><i id="prog" style="width:0%"></i></div>
+  <main id="app"></main>
+</div>
+
+
+<script src="perguntas.js"></script>
+<script>
+(function(){
+"use strict";
+
+var app=document.getElementById('app');
+var prog=document.getElementById('prog');
+
+/* ------------ configuração (vem de perguntas.js) ------------ */
+var C=window.BRIEFING;
+if(!C||!Array.isArray(C.caminhos)||!C.blocos){
+  app.textContent='';
+  var e=document.createElement('p');e.className='lead err';
+  e.textContent='Não foi possível carregar as perguntas. Se você acabou de editar o arquivo perguntas.js, desfaça a última alteração.';
+  app.appendChild(e);return;
+}
+var SHOW_PAIR_LABELS=true;
+var OTHER='Outros';
+var WA_NUMBER=C.whatsapp||'';
+
+function caminho(id){for(var i=0;i<C.caminhos.length;i++)if(C.caminhos[i].id===id)return C.caminhos[i];return null;}
+function blocksFor(t){var c=caminho(t);return c?c.blocos.map(function(k){return C.blocos[k];}).filter(Boolean):[];}
+function optText(o){return typeof o==='string'?o:o.texto;}
+
+/* ------------ estado ------------ */
+var S={nome:'',email:'',tipo:'',step:-1,a:{}};
+var KEY='lm-briefing-rascunho';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var x=JSON.parse(r);if(x&&typeof x==='object'){S=Object.assign(S,x);}}}catch(e){}}
+function clearDraft(){try{localStorage.removeItem(KEY);}catch(e){}}
+
+/* ------------ helpers de DOM ------------ */
+function h(tag,attrs){
+  var el=document.createElement(tag);
+  if(attrs){Object.keys(attrs).forEach(function(k){
+    if(k==='class')el.className=attrs[k];
+    else if(k==='text')el.textContent=attrs[k];
+    else if(k.slice(0,2)==='on')el.addEventListener(k.slice(2),attrs[k]);
+    else if(attrs[k]!==false&&attrs[k]!=null)el.setAttribute(k,attrs[k]);
+  });}
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;el.appendChild(typeof c==='string'?document.createTextNode(c):c);}
+  return el;
+}
+var uid=0;
+
+function visible(q){
+  if(q.so_no_caminho&&q.so_no_caminho!==S.tipo)return false;
+  var w=q.aparece_se;if(!w)return true;
+  var v=S.a[w.pergunta];var vals=Array.isArray(v)?v:[v];
+  return [].concat(w.resposta).some(function(x){return vals.indexOf(x)>=0;});
+}
+
+function hasDependents(q){
+  var bl=blocksFor(S.tipo);
+  for(var i=0;i<bl.length;i++)for(var j=0;j<bl[i].perguntas.length;j++){var x=bl[i].perguntas[j];if(x.aparece_se&&x.aparece_se.pergunta===q.id)return true;}
+  return false;
+}
+
+/* ------------ renderização das perguntas ------------ */
+function rerender(){var y=window.scrollY;render(true);window.scrollTo(0,y);}
+
+function renderQ(q){
+  var wrap=h('div',{class:'q'});
+  if(q.tipo==='aviso'){wrap.appendChild(h('p',{class:'lead',text:q.texto}));return wrap;}
+  var id='q'+(++uid);
+  if(q.tipo==='curto'||q.tipo==='longo'){
+    wrap.appendChild(h('label',{class:'t','for':id,text:q.pergunta}));
+    if(q.dica)wrap.appendChild(h('p',{class:'hint',text:q.dica}));
+    var f=q.tipo==='curto'?h('input',{type:'text',id:id}):h('textarea',{id:id});
+    f.value=S.a[q.id]||'';
+    f.addEventListener('input',function(){S.a[q.id]=f.value;save();});
+    wrap.appendChild(f);
+    return wrap;
+  }
+  wrap.appendChild(h('div',{class:'t',text:q.pergunta}));
+  if(q.dica)wrap.appendChild(h('p',{class:'hint',text:q.dica}));
+  if(q.tipo==='par'){
+    var g=h('div',{class:'pair',role:'radiogroup','aria-label':q.pergunta});
+    var name='n'+id;
+    q.lados.forEach(function(lado){
+      var lab=lado.texto;
+      g.appendChild(optEl('radio',name,lab,S.a[q.id]===lab,function(){S.a[q.id]=lab;save();},SHOW_PAIR_LABELS?lab:'Imagem'));
+    });
+    var none=optEl('radio',name,'Nenhuma',S.a[q.id]==='Nenhuma',function(){S.a[q.id]='Nenhuma';save();},'Nenhuma das duas');
+    none.classList.add('none');
+    g.appendChild(none);
+    wrap.appendChild(g);
+    return wrap;
+  }
+  var multi=q.tipo==='varias';
+  var opts=q.opcoes||[];
+  var swatch=opts.some(function(o){return typeof o!=='string'&&o.cor;});
+  var hasOther=opts.some(function(o){return optText(o)===OTHER;});
+  var box=h('div',{class:swatch?'sw':'opts',role:multi?'group':'radiogroup','aria-label':q.pergunta});
+  var name2='n'+id;
+  opts.forEach(function(opt){
+    var label=optText(opt);
+    var color=typeof opt==='string'?null:opt.cor;
+    var cur=S.a[q.id];
+    var checked=multi?(Array.isArray(cur)&&cur.indexOf(label)>=0):cur===label;
+    var el=optEl(multi?'checkbox':'radio',name2,label,checked,function(inp){
+      if(multi){
+        var arr=Array.isArray(S.a[q.id])?S.a[q.id].slice():[];
+        var i=arr.indexOf(label);
+        if(inp.checked&&i<0){
+          if(q.maximo&&arr.length>=q.maximo){inp.checked=false;return;}
+          arr.push(label);
+        } else if(!inp.checked&&i>=0){arr.splice(i,1);}
+        S.a[q.id]=arr;
+      } else {S.a[q.id]=label;}
+      save();
+      if(hasOther||hasDependents(q))rerender();
+    },label,color);
+    box.appendChild(el);
+  });
+  wrap.appendChild(box);
+  if(hasOther){
+    var cur2=S.a[q.id];
+    var has=multi?(Array.isArray(cur2)&&cur2.indexOf(OTHER)>=0):cur2===OTHER;
+    if(has){
+      var t=h('input',{type:'text',class:'other','aria-label':'Descreva: '+q.pergunta,placeholder:'Descreva'});
+      t.value=S.a[q.id+'_o']||'';
+      t.addEventListener('input',function(){S.a[q.id+'_o']=t.value;save();});
+      wrap.appendChild(h('div',{class:'other'},t));
+    }
+  }
+  return wrap;
+}
+
+function optEl(type,name,value,checked,onchange,text,color){
+  var inp=h('input',{type:type,name:name,value:value});
+  if(checked)inp.checked=true;
+  inp.addEventListener('change',function(){onchange(inp);});
+  var sp=h('span');
+  if(color){var dot=h('i');dot.style.background=color;sp.appendChild(dot);sp.appendChild(document.createTextNode(text));}
+  else sp.textContent=text;
+  return h('label',{class:'opt'},inp,sp);
+}
+
+/* ------------ telas ------------ */
+function render(keepScroll){
+  uid=0;
+  app.textContent='';
+  if(S.tipo&&!caminho(S.tipo)){S.tipo='';S.step=-1;}
+  var blocks=S.tipo?blocksFor(S.tipo):[];
+  var total=blocks.length+1; // blocos + revisão
+  if(S.step<-1)S.step=-1;
+  if(S.step>blocks.length)S.step=blocks.length;
+  prog.style.width=(S.step<0?0:Math.round((S.step+1)/(total)*100))+'%';
+
+  if(S.enviado){prog.style.width='100%';renderDone();}
+  else if(S.step===-1){renderEntry();}
+  else if(S.step===blocks.length){renderReview(blocks);}
+  else {renderBlock(blocks,S.step);}
+  if(!keepScroll)window.scrollTo(0,0);
+}
+
+function renderEntry(){
+  app.appendChild(h('p',{class:'eyebrow',text:'Briefing'}));
+  app.appendChild(h('h1',{text:'Vamos conhecer você e a sua casa.'}));
+  app.appendChild(h('p',{class:'lead',text:'São cerca de 15 a 20 minutos. Você pode parar e continuar depois, neste mesmo aparelho. Ao final, você envia as respostas ao LM STUDIO por aqui mesmo.'}));
+
+  var nm=h('div',{class:'q'},h('label',{class:'t','for':'nome',text:'Seu nome'}));
+  var ni=h('input',{type:'text',id:'nome',autocomplete:'name'});ni.value=S.nome;
+  ni.addEventListener('input',function(){S.nome=ni.value;save();upd();});
+  nm.appendChild(ni);app.appendChild(nm);
+
+  var em=h('div',{class:'q'},h('label',{class:'t','for':'email',text:'E-mail (opcional)'}));
+  var ei=h('input',{type:'email',id:'email',autocomplete:'email'});ei.value=S.email;
+  ei.addEventListener('input',function(){S.email=ei.value;save();});
+  em.appendChild(ei);app.appendChild(em);
+
+  var tq=h('div',{class:'q'},h('div',{class:'t',text:'Que tipo de projeto é?'}));
+  var big=h('div',{class:'big',role:'radiogroup','aria-label':'Tipo de projeto'});
+  C.caminhos.forEach(function(c){
+    var inp=h('input',{type:'radio',name:'tipo',value:c.id});if(S.tipo===c.id)inp.checked=true;
+    inp.addEventListener('change',function(){S.tipo=c.id;save();upd();});
+    var sp=h('span',{},c.nome,h('small',{text:c.descricao||''}));
+    big.appendChild(h('label',{class:'opt'},inp,sp));
+  });
+  tq.appendChild(big);app.appendChild(tq);
+
+  var go=h('button',{class:'primary',type:'button',text:'Começar',onclick:function(){S.step=0;save();render();}});
+  function upd(){go.disabled=!(S.nome.trim()&&S.tipo);}
+  upd();
+  app.appendChild(h('div',{class:'nav'},h('span'),go));
+  app.appendChild(h('p',{class:'small',text:'As respostas ficam só neste aparelho até você enviá-las ao LM STUDIO.'}));
+  if(S.nome||S.tipo||Object.keys(S.a).length){
+    app.appendChild(h('p',{class:'small'},h('a',{href:'#',class:'lnk',text:'Apagar e começar do zero',onclick:function(e){e.preventDefault();clearDraft();S={nome:'',email:'',tipo:'',step:-1,a:{}};render();}})));
+  }
+}
+
+function renderBlock(blocks,i){
+  var b=blocks[i];
+  app.appendChild(h('p',{class:'eyebrow',text:'Etapa '+(i+1)+' de '+(blocks.length+1)}));
+  app.appendChild(h('h2',{text:b.titulo}));
+  if(b.apoio)app.appendChild(h('p',{class:'lead',text:b.apoio}));
+  b.perguntas.forEach(function(q){if(visible(q))app.appendChild(renderQ(q));});
+  var back=h('button',{class:'ghost',type:'button',text:'Voltar',onclick:function(){S.step--;save();render();}});
+  var next=h('button',{class:'primary',type:'button',text:i===blocks.length-1?'Revisar respostas':'Continuar',onclick:function(){S.step++;save();render();}});
+  app.appendChild(h('div',{class:'nav'},back,next));
+}
+
+function collect(){
+  var out=[];
+  blocksFor(S.tipo).forEach(function(b){
+    b.perguntas.forEach(function(q){
+      if(q.tipo==='aviso'||!visible(q))return;
+      var v=S.a[q.id];
+      if(v==null||v===''||(Array.isArray(v)&&!v.length))return;
+      var oth=S.a[q.id+'_o'];
+      function fix(x){return (x===OTHER&&oth)?OTHER+': '+oth:x;}
+      v=Array.isArray(v)?v.map(fix).join(', '):fix(v);
+      out.push({sec:b.titulo,q:q.pergunta,a:String(v)});
+    });
+  });
+  return out;
+}
+
+function tipoNome(){var c=caminho(S.tipo);return c?c.nome:'';}
+
+function summaryText(){
+  var lines=['BRIEFING LM STUDIO','Nome: '+S.nome,'E-mail: '+(S.email||'-'),'Tipo de projeto: '+tipoNome(),'Data: '+new Date().toLocaleDateString('pt-BR'),''];
+  var sec='';
+  collect().forEach(function(r){
+    if(r.sec!==sec){sec=r.sec;lines.push('',sec.toUpperCase());}
+    lines.push(r.q,'  '+r.a);
+  });
+  return lines.join('\n');
+}
+
+function renderReview(blocks){
+  app.appendChild(h('p',{class:'eyebrow',text:'Etapa '+(blocks.length+1)+' de '+(blocks.length+1)}));
+  app.appendChild(h('h2',{text:'Revise e envie'}));
+  app.appendChild(h('p',{class:'lead',text:'Confira as respostas. Se estiver tudo certo, toque em "Enviar respostas".'}));
+  var rv=h('div',{class:'review'});
+  var rows=collect();
+  var sec='',dl=null;
+  rv.appendChild(h('h3',{text:'Identificação'}));
+  var d0=h('dl');
+  d0.appendChild(h('dt',{text:'Nome'}));d0.appendChild(h('dd',{text:S.nome}));
+  d0.appendChild(h('dt',{text:'Tipo de projeto'}));d0.appendChild(h('dd',{text:tipoNome()}));
+  rv.appendChild(d0);
+  rows.forEach(function(r){
+    if(r.sec!==sec){sec=r.sec;rv.appendChild(h('h3',{text:sec}));dl=h('dl');rv.appendChild(dl);}
+    dl.appendChild(h('dt',{text:r.q}));dl.appendChild(h('dd',{text:r.a}));
+  });
+  app.appendChild(rv);
+  app.appendChild(h('p',{class:'small',text:'Ao enviar, as suas respostas ficam guardadas com o LM STUDIO e são usadas só para preparar a sua proposta e o seu projeto. Não compartilhamos com terceiros. Para corrigir ou apagar as suas respostas, fale com a gente pelo WhatsApp.'}));
+
+  var msg=h('p',{class:'msg',role:'status'});
+  // campo invisível: pessoas não veem nem preenchem; robôs costumam preencher
+  var hp=h('input',{type:'text',name:'site',tabindex:'-1',autocomplete:'off','aria-hidden':'true',style:'position:absolute;left:-9999px;width:1px;height:1px'});
+  var back=h('button',{class:'ghost',type:'button',text:'Voltar e editar',onclick:function(){S.step=blocks.length-1;save();render();}});
+  var sendBtn=h('button',{class:'primary',type:'button',text:'Enviar respostas'});
+  var alt=altBox(msg);alt.hidden=true;
+  sendBtn.addEventListener('click',function(){enviar(sendBtn,msg,alt,hp.value);});
+  app.appendChild(hp);
+  app.appendChild(h('div',{class:'nav'},back,sendBtn));
+  app.appendChild(msg);
+  app.appendChild(alt);
+}
+
+/* Alternativa: PDF, WhatsApp e resumo para copiar (aparece se o envio falhar) */
+function altBox(msg){
+  var ta=h('textarea',{readonly:'readonly',id:'resumo','aria-label':'Resumo das suas respostas'});
+  ta.value=summaryText();ta.style.minHeight='200px';
+  var cpBtn=h('button',{class:'ghost',type:'button',text:'Copiar resumo',onclick:function(){copyText(msg,ta);}});
+  var pdfBtn=h('button',{class:'ghost',type:'button',text:'Salvar PDF das respostas',onclick:function(){makePdf(msg,ta);}});
+  var waUrl='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent('Olá! Terminei o briefing. Vou colar aqui o resumo das minhas respostas.');
+  var waBtn=h('a',{class:'btnlink',href:waUrl,target:'_blank',rel:'noopener',text:'Enviar pelo WhatsApp',onclick:function(){copyText(msg,ta,true);}});
+  return h('div',{style:'margin-top:22px'},
+    h('div',{style:'display:flex;gap:10px;flex-wrap:wrap'},waBtn,pdfBtn,cpBtn),
+    h('div',{class:'q',style:'margin-top:22px'},h('label',{class:'t','for':'resumo',text:'Resumo das suas respostas'}),h('p',{class:'hint',text:'Você também pode copiar o resumo e colar na conversa do WhatsApp com o LM STUDIO. Se não copiar sozinho, toque no texto, selecione tudo e copie.'}),ta));
+}
+
+function enviar(btn,msg,alt,hpValue){
+  function falhou(t){btn.disabled=false;btn.textContent='Enviar respostas';alt.hidden=false;planB(msg,alt.querySelector('textarea'),t);}
+  if(!C.endereco_planilha){falhou('O envio ainda não está configurado.');return;}
+  btn.disabled=true;btn.textContent='Enviando...';setMsg(msg,'');
+  var body={acao:'enviar',nome:S.nome.trim(),email:(S.email||'').trim(),caminho:tipoNome(),resumo:summaryText(),linhas:collect(),site:hpValue};
+  fetch(C.endereco_planilha,{method:'POST',body:JSON.stringify(body)})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(!j||!j.ok)throw new Error('recusado');
+      S.enviado=new Date().toISOString();save();render();
+    })
+    .catch(function(){falhou('Não foi possível enviar agora. Confira a internet e toque em "Enviar respostas" de novo.');});
+}
+
+function renderDone(){
+  app.appendChild(h('p',{class:'eyebrow',text:'Enviado'}));
+  app.appendChild(h('h1',{text:'Recebemos as suas respostas.'}));
+  app.appendChild(h('p',{class:'lead',text:'Obrigada, '+S.nome.trim()+'. Vamos ler tudo com atenção e falamos com você pelo WhatsApp. Se tiver fotos, plantas ou vídeos do imóvel, pode mandar por lá.'}));
+  var msg=h('p',{class:'msg',role:'status'});
+  var pdfBtn=h('button',{class:'primary',type:'button',text:'Baixar PDF das suas respostas',onclick:function(){makePdf(msg,null);}});
+  var waUrl='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent('Olá! Enviei o briefing pelo site. Vou mandar por aqui as fotos e plantas.');
+  var waBtn=h('a',{class:'btnlink',href:waUrl,target:'_blank',rel:'noopener',text:'Abrir o WhatsApp do LM STUDIO'});
+  app.appendChild(h('div',{class:'nav'},pdfBtn,waBtn));
+  app.appendChild(msg);
+  app.appendChild(h('p',{class:'small'},h('a',{href:'#',class:'lnk',text:'Começar um novo briefing neste aparelho',onclick:function(e){e.preventDefault();clearDraft();S={nome:'',email:'',tipo:'',step:-1,a:{}};render();}})));
+}
+
+/* ------------ PDF ------------ */
+function fname(){
+  var n=(S.nome||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  return 'Briefing-LM-STUDIO-'+(n||'cliente')+'.pdf';
+}
+
+function buildPdf(){
+  if(!window.jspdf||!window.jspdf.jsPDF)return null;
+  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  var W=210,M=18,TW=W-2*M,y=0;
+  function ensure(hh){if(y+hh>280){doc.addPage();y=22;}}
+  doc.setFillColor(106,93,82);doc.rect(0,0,W,40,'F');
+  doc.setTextColor(226,226,222);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('LM STUDIO',M,20);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Briefing do cliente',M,29);
+  y=52;
+  doc.setTextColor(28,28,27);doc.setFontSize(11);
+  var head=[['Nome',S.nome],['E-mail',S.email||'-'],['Tipo de projeto',tipoNome()],['Data',new Date().toLocaleDateString('pt-BR')]];
+  head.forEach(function(r){
+    doc.setFont('helvetica','bold');doc.text(r[0]+':',M,y);
+    doc.setFont('helvetica','normal');doc.text(String(r[1]),M+38,y);y+=6.5;
+  });
+  y+=4;
+  var sec='';
+  collect().forEach(function(r){
+    if(r.sec!==sec){
+      sec=r.sec;ensure(18);y+=4;
+      doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(106,93,82);doc.text(sec,M,y);
+      doc.setDrawColor(183,172,155);doc.setLineWidth(0.3);doc.line(M,y+2,W-M,y+2);y+=9;
+    }
+    doc.setFont('helvetica','bold');doc.setFontSize(9.5);
+    var ql=doc.splitTextToSize(r.q,TW);
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);
+    var al=doc.splitTextToSize(r.a,TW-4);
+    ensure(ql.length*4.6+Math.min(al.length,3)*5+4);
+    doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(106,93,82);
+    ql.forEach(function(l){doc.text(l,M,y);y+=4.6;});
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(28,28,27);
+    al.forEach(function(l){ensure(6);doc.text(l,M+4,y);y+=5;});
+    y+=3.5;
+  });
+  var n=doc.getNumberOfPages();
+  for(var p=1;p<=n;p++){
+    doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,115,108);
+    doc.text('LM STUDIO  |  Briefing de '+S.nome+'  |  página '+p+' de '+n,M,290);
+  }
+  return doc;
+}
+
+function setMsg(el,t,err){el.textContent=t;el.className='msg'+(err?' err':'');}
+
+function planB(msg,ta,txt){
+  if(!ta){setMsg(msg,txt,true);return;}
+  setMsg(msg,txt+' Toque em "Enviar pelo WhatsApp" ou em "Copiar resumo" e cole na conversa com o LM STUDIO.',true);
+  try{ta.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+}
+
+function makePdf(msg,ta){
+  var doc=buildPdf();
+  if(!doc){planB(msg,ta,'Não foi possível gerar o PDF neste aparelho.');return;}
+  try{
+    doc.save(fname());
+    setMsg(msg,S.enviado?'PDF salvo no seu aparelho.':'PDF salvo. Agora é só enviá-lo ao LM STUDIO pelo WhatsApp. Obrigada!');
+  }catch(e){planB(msg,ta,'Não foi possível salvar o PDF aqui.');}
+}
+
+async function copyText(msg,ta,fromWa){
+  var t=summaryText();
+  try{await navigator.clipboard.writeText(t);setMsg(msg,fromWa?'Resumo copiado. No WhatsApp, toque na caixa de mensagem, cole e envie.':'Resumo copiado. Cole na conversa do WhatsApp com o LM STUDIO.');return;}catch(e){}
+  try{ta.focus();ta.select();}catch(e){}
+  setMsg(msg,'Não foi possível copiar automaticamente. O texto abaixo está selecionado: copie e cole no WhatsApp.',true);
+}
+
+load();
+render();
+})();
+</script>
+</body>
+</html>
