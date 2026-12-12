@@ -53,6 +53,9 @@ input[type=text]:focus,input[type=email]:focus,textarea:focus{outline:2px solid 
 .pair .none{grid-column:1/-1}
 .pair .none span{aspect-ratio:auto;padding:9px 16px;border-radius:999px;background:var(--paper)}
 .pair .none input:checked+span{background:var(--walnut)}
+.pair .opt span.foto{padding:0;overflow:hidden;background:var(--paper)}
+.pair .opt span.foto img{display:block;width:100%;height:100%;object-fit:cover}
+.pair .opt input:checked+span.foto{background:var(--paper);box-shadow:0 0 0 3px var(--stucco),0 0 0 6px var(--walnut)}
 .pairs-title{font-size:14px;color:var(--walnut);margin:0 0 8px}
 .nav{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:38px;flex-wrap:wrap}
 button{font:inherit;cursor:pointer;border-radius:4px;padding:12px 24px;border:1px solid var(--walnut)}
@@ -166,7 +169,12 @@ function renderQ(q){
     var name='n'+id;
     q.lados.forEach(function(lado){
       var lab=lado.texto;
-      g.appendChild(optEl('radio',name,lab,S.a[q.id]===lab,function(){S.a[q.id]=lab;save();},SHOW_PAIR_LABELS?lab:'Imagem'));
+      var el=optEl('radio',name,lab,S.a[q.id]===lab,function(){S.a[q.id]=lab;save();},SHOW_PAIR_LABELS?lab:'Imagem');
+      if(lado.imagem){ // com foto: o quadro mostra a imagem; o texto vira descrição para leitores de tela
+        var sp=el.querySelector('span');sp.textContent='';sp.classList.add('foto');
+        sp.appendChild(h('img',{src:lado.imagem,alt:lab,loading:'lazy'}));
+      }
+      g.appendChild(el);
     });
     var none=optEl('radio',name,'Nenhuma',S.a[q.id]==='Nenhuma',function(){S.a[q.id]='Nenhuma';save();},'Nenhuma das duas');
     none.classList.add('none');
